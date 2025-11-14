@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>六爻心情扭蛋机（娱乐版）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: radial-gradient(circle at top, #ffe4f1 0, #fdf2ff 30%, #e0f2fe 70%, #fef9c3 100%);
+      color: #1f2933;
+    }
+    .app {
+      max-width: 880px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 14px 38px rgba(148, 163, 184, 0.55);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+    .app::before {
+      content: "♡";
+      position: absolute;
+      font-size: 90px;
+      color: rgba(248, 187, 208, 0.35);
+      right: -10px;
+      top: -20px;
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+    .app::after {
+      content: "🐱";
+      position: absolute;
+      font-size: 60px;
+      left: -4px;
+      bottom: -8px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .app-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .app-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .title-main {
+      font-size: 26px;
+      margin: 0 0 4px;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      color: #be123c;
+      font-weight: 700;
+    }
+    .title-main span {
+      font-size: 24px;
+    }
+    .title-sub {
+      font-size: 13px;
+      color: #6b7280;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      align-items: center;
+    }
+    .title-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #9f1239;
+      font-size: 11px;
+    }
+    .divider {
+      height: 1px;
+      margin: 14px 0 18px;
+      background: linear-gradient(to right, transparent, #f97373, #fb7185, transparent);
+      opacity: 0.85;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #be123c;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title::before {
+      content: "♥";
+      font-size: 14px;
+      color: #fb7185;
+    }
+    .section {
+      margin-bottom: 14px;
+    }
+    .type-select {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+    }
+    .type-select label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #374151;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+    }
+    .type-select input[type="radio"] {
+      accent-color: #f97373;
+    }
+    .type-select label:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      transform: translateY(-1px);
+    }
+    button {
+      padding: 11px 22px;
+      font-size: 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #fb7185, #f97316);
+      color: #fff7ed;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    button span.emoji {
+      font-size: 18px;
+    }
+    button:hover {
+      box-shadow: 0 10px 24px rgba(249, 115, 129, 0.6);
+      transform: translateY(-1px) scale(1.01);
+      filter: brightness(1.03);
+    }
+    button:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: none;
+      filter: brightness(0.96);
+    }
+    .btn-row {
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+    .result {
+      border-top: 1px dashed rgba(209, 213, 219, 0.9);
+      padding-top: 14px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .tag-good {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .tag-bad {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .hex-main {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+    .hex-main::after {
+      content: "🐰";
+      position: absolute;
+      right: 6px;
+      bottom: 2px;
+      font-size: 20px;
+      opacity: 0.5;
+    }
+    .hex-main.secondary {
+      margin-top: 8px;
+      background: #e0f2fe;
+      border-color: rgba(59, 130, 246, 0.7);
+    }
+    .hex-main.secondary::after {
+      content: "🐻";
+    }
+    .hex-main h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #7c2d12;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .hex-main h2 span.small {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 400;
+    }
+    .hex-main p {
+      margin: 3px 0;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.55;
+    }
+    .extra-line {
+      font-size: 12px;
+      color: #9f1239;
+      margin-top: 4px;
+    }
+    .extra-line.bad {
+      color: #6b21a8;
+    }
+    .yao-list {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border-radius: 14px;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace;
+      font-size: 12px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+    }
+    .yao-header {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .yao-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .yao-line:last-child {
+      border-bottom: none;
+    }
+    .yao-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .yao-name {
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .yao-symbol {
+      font-size: 18px;
+      min-width: 22px;
+      text-align: center;
+    }
+    .yao-right {
+      color: #6b7280;
+      font-size: 11px;
+      max-width: 60%;
+      text-align: right;
+    }
+    .raw-numbers {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #6b7280;
+      line-height: 1.45;
+    }
+    .note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+    @media (max-width: 640px) {
+      .app {
+        padding: 14px 12px 18px;
+      }
+      .title-main {
+        font-size: 22px;
+      }
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+      .yao-right {
+        max-width: 50%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-inner">
+      <header class="app-header">
+        <div class="title-main">♥ 六爻心情扭蛋机 ♥</div>
+        <div class="title-sub">
+          <span class="title-pill">娱乐占卜</span>
+          <span>·</span>
+          <span>随机六爻 · 看看今天的小宇宙</span>
+        </div>
+      </header>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-title">1. 先选一个你关心的方向吧</div>
+        <div class="type-select">
+          <label>
+            <input type="radio" name="questionType" value="love" />
+            💗 爱情 / 心动关系
+          </label>
+          <label>
+            <input type="radio" name="questionType" value="career" />
+            📚 事业 / 学业 / 工作
+          </label>
+          <label>
+            <input type="radio" name="questionType" value="general" checked />
+            🌈 通用 / 今天整体气运
+          </label>
+        </div>
+      </div>
+
+      <div class="section btn-row">
+        <div class="section-title">2. 然后点一下按钮，让宇宙丢给你一卦</div>
+        <button id="rollBtn">
+          <span class="emoji">🎰</span>
+          <span>摇一摇 · 抽今日小卦</span>
+        </button>
+      </div>
+
+      <div class="result" id="result">
+        <div class="note">
+          提示：这是一个基于六爻和六十四卦灵感做的<strong>娱乐向小游戏</strong>，
+          用来陪你观察心情、找一点乐子，请不要拿去做重大人生决策噢～(๑•̀ㅂ•́)و✧
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 0~3 四种爻的说明（0/3 视作动爻，用于计算变卦）
+    const yaoInfo = [
+      { name: "老阴", symbol: "⚋", desc: "阴爻（动爻），参与变卦计算，传统上视为将变为阳。" },
+      { name: "少阴", symbol: "⚋", desc: "阴爻（静爻），代表收敛、内向、潜藏的一面。" },
+      { name: "少阳", symbol: "⚊", desc: "阳爻（静爻），代表稳定、自信、外向的一面。" },
+      { name: "老阳", symbol: "⚊", desc: "阳爻（动爻），参与变卦计算，传统上视为将变为阴。" }
+    ];
+
+    // “有利”时的随机小祝福（会在本卦/变卦后面加一句）
+    const blessingMessages = [
+      "小祝福：愿这份小小的顺风，真的吹到你今天的现实里～ 💕",
+      "小祝福：记得多对自己好一点，宇宙已经在给你按“加分Buff”啦。✨",
+      "小祝福：抓住这点顺势，做一件你犹豫很久的好事情试试？ฅ^•ω•^ฅ",
+      "小祝福：你正在被温柔对待，只是有些好事还在路上慢慢走来。🌈",
+      "小祝福：今天适合给自己一点小奖励，顺利的时候也要好好庆祝。🎉",
+      "小祝福：愿你今天收到至少一条让你笑出来的消息。📩",
+      "小祝福：就把这卦当成宇宙对你说的一句“你可以放心大胆一点”。🤝"
+    ];
+
+    // “不利”时的随机小安慰
+    const comfortMessages = [
+      "小安慰：现在有点拧巴没关系，人不可能天天在线，躺一会儿也很可爱。🐼",
+      "小安慰：这只是一个小小“减速带”，不是世界尽头，你可以慢一点再出发。🚶",
+      "小安慰：如果很纠结，可以先把“必须做的事”缩减成一两件就好，其他先放过自己。😴",
+      "小安慰：不顺的日子，就当给自己存一点“反弹行情”的筹码。📉➡📈",
+      "小安慰：有时候“先不做决定”本身就是一个很聪明的决定。🌙",
+      "小安慰：这卦不是在说你不行，只是在提醒“别一个人硬扛”，可以多求助。🤗",
+      "小安慰：你已经很努力啦，再给自己一点耐心，今天先活成一只慢吞吞的小动物也OK。🐢"
+    ];
+
+    // 64 卦数据（娱乐版简化解释）
+    const hexagrams = [
+      {
+        id: 1,
+        name: "乾",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合主动出击，展示自信和真诚。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合大胆争取机会，推项目、谈加薪都可以积极一点。",
+        generalLabel: "有利",
+        generalText: "通用：整体运势偏强，做事果断一点更容易有收获。"
+      },
+      {
+        id: 2,
+        name: "坤",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合温柔包容，多顺着对方、用行动表达关心。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合配合团队和领导，稳扎稳打反而进展更快。",
+        generalLabel: "有利",
+        generalText: "通用：顺势而为，多倾听、多配合，容易得到别人支持。"
+      },
+      {
+        id: 3,
+        name: "屯",
+        loveLabel: "有利",
+        loveText: "爱情：有利，关系在起步期，虽然有点磕绊，但值得耐心经营。",
+        careerLabel: "有利",
+        careerText: "事业：有利，新项目刚起步会很累，但方向是对的，别急着放弃。",
+        generalLabel: "有利",
+        generalText: "通用：开局有点乱，稳住心态，把基础打好更重要。"
+      },
+      {
+        id: 4,
+        name: "蒙",
+        loveLabel: "不利",
+        loveText: "爱情：不利，容易看不清对方或状况，先别做重大的情感决定。",
+        careerLabel: "不利",
+        careerText: "事业：不利，对信息理解不够，先补课、问清楚再行动。",
+        generalLabel: "不利",
+        generalText: "通用：现状有点迷糊，适合学习和打听，而不是直接拍板。"
+      },
+      {
+        id: 5,
+        name: "需",
+        loveLabel: "有利",
+        loveText: "爱情：有利，但要懂得等待，对方需要时间，别太催。",
+        careerLabel: "有利",
+        careerText: "事业：有利，机会在路上，先把准备工作做好，耐心等时机。",
+        generalLabel: "有利",
+        generalText: "通用：现在适合“准备+等”，别急着抢跑，时机到了就动。"
+      },
+      {
+        id: 6,
+        name: "讼",
+        loveLabel: "不利",
+        loveText: "爱情：不利，容易吵架误会，先别硬刚，适合冷静沟通。",
+        careerLabel: "不利",
+        careerText: "事业：不利，涉及争执、投诉、扯皮，短期内不易有双赢结果。",
+        generalLabel: "不利",
+        generalText: "通用：冲突气氛比较重，先避免正面硬碰，能退一步就退一步。"
+      },
+      {
+        id: 7,
+        name: "师",
+        loveLabel: "不利",
+        loveText: "爱情：不利，气氛偏紧绷，容易把关系搞得像打仗。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合带队、管项目，用纪律和执行力解决问题。",
+        generalLabel: "不利",
+        generalText: "通用：整体氛围偏严厉，适合管事不太适合谈感情。"
+      },
+      {
+        id: 8,
+        name: "比",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合增进亲密，多待在一起、做点小事情陪伴。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合抱团合作，找队友一起干更容易成功。",
+        generalLabel: "有利",
+        generalText: "通用：多靠近靠谱的人，关系会带来帮助。"
+      },
+      {
+        id: 9,
+        name: "小畜",
+        loveLabel: "有利",
+        loveText: "爱情：有利，慢慢积累好感，小温柔、小惊喜很加分。",
+        careerLabel: "有利",
+        careerText: "事业：有利，资源在一点点积累，细水长流地推进更稳。",
+        generalLabel: "有利",
+        generalText: "通用：小小的坚持会有回报，不用追求一下子大逆转。"
+      },
+      {
+        id: 10,
+        name: "履",
+        loveLabel: "有利",
+        loveText: "爱情：有利，但要注意分寸，别踩对方雷区，礼貌克制很重要。",
+        careerLabel: "有利",
+        careerText: "事业：有利，小心翼翼地往前走，照规矩办事就能过关。",
+        generalLabel: "有利",
+        generalText: "通用：可以前进，但记得看清界线，别逞强。"
+      },
+      {
+        id: 11,
+        name: "泰",
+        loveLabel: "有利",
+        loveText: "爱情：有利，氛围和谐，适合加深关系、定下一些计划。",
+        careerLabel: "有利",
+        careerText: "事业：有利，上下通畅，资源愿意支持你，可以适当多要一点。",
+        generalLabel: "有利",
+        generalText: "通用：整体气运不错，顺势推动你在想的事情。"
+      },
+      {
+        id: 12,
+        name: "否",
+        loveLabel: "不利",
+        loveText: "爱情：不利，沟通不顺，容易各说各的，先别强行推进。",
+        careerLabel: "不利",
+        careerText: "事业：不利，通道堵塞，建议先保守观望，别贸然扩张。",
+        generalLabel: "不利",
+        generalText: "通用：局面有点“卡”，更适合养精蓄锐而不是硬推。"
+      },
+      {
+        id: 13,
+        name: "同人",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合多参加社交活动，群体场合易遇到对的人。",
+        careerLabel: "有利",
+        careerText: "事业：有利，团队协作顺畅，多站在“我们”角度想问题。",
+        generalLabel: "有利",
+        generalText: "通用：合群、开放一点，会带来好机会。"
+      },
+      {
+        id: 14,
+        name: "大有",
+        loveLabel: "有利",
+        loveText: "爱情：有利，情感比较充足，大方一点会更甜。",
+        careerLabel: "有利",
+        careerText: "事业：有利，资源和成果都看得见，适合展示成绩、拉项目。",
+        generalLabel: "有利",
+        generalText: "通用：手里有东西，别太藏着，用好现有优势就行。"
+      },
+      {
+        id: 15,
+        name: "谦",
+        loveLabel: "有利",
+        loveText: "爱情：有利，谦和、不过度索取，容易让对方更安心。",
+        careerLabel: "有利",
+        careerText: "事业：有利，功成仍低调，能赢口碑和后续机会。",
+        generalLabel: "有利",
+        generalText: "通用：保持心态平稳低调，反而什么都顺。"
+      },
+      {
+        id: 16,
+        name: "豫",
+        loveLabel: "有利",
+        loveText: "爱情：有利，气氛轻松愉快，多安排一起玩的活动很加分。",
+        careerLabel: "有利",
+        careerText: "事业：有利，团队士气不错，适合鼓舞大家一起往前冲。",
+        generalLabel: "有利",
+        generalText: "通用：整体氛围偏开心，借着好心情做事容易成功。"
+      },
+      {
+        id: 17,
+        name: "随",
+        loveLabel: "有利",
+        loveText: "爱情：有利，顺着对方的节奏来，相处会更自然。",
+        careerLabel: "有利",
+        careerText: "事业：有利，跟着大环境或靠谱的人走，比单打独斗更好。",
+        generalLabel: "有利",
+        generalText: "通用：适合“择一人而随之”，跟对方向比什么都重要。"
+      },
+      {
+        id: 18,
+        name: "蠱",
+        loveLabel: "不利",
+        loveText: "爱情：不利，有旧问题没处理干净，容易翻旧账。",
+        careerLabel: "不利",
+        careerText: "事业：不利，积累已久的坑会爆，先补漏洞、清烂摊子。",
+        generalLabel: "不利",
+        generalText: "通用：现在重点是“先收拾残局”，暂缓新的冒险。"
+      },
+      {
+        id: 19,
+        name: "临",
+        loveLabel: "有利",
+        loveText: "爱情：有利，可以主动一点“走近”对方，拉近距离。",
+        careerLabel: "有利",
+        careerText: "事业：有利，领导或重要人物在关注你，好表现很关键。",
+        generalLabel: "有利",
+        generalText: "通用：机会在靠近，别躺平，多往前迈一步。"
+      },
+      {
+        id: 20,
+        name: "观",
+        loveLabel: "不利",
+        loveText: "爱情：不利，更多是在远远观察阶段，还不适合表白或定性。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合“看形势、做复盘”，从旁观中找到方法。",
+        generalLabel: "有利",
+        generalText: "通用：先观察再行动，多看看环境的提示。"
+      },
+      {
+        id: 21,
+        name: "噬嗑",
+        loveLabel: "不利",
+        loveText: "爱情：不利，可能需要“硬啃”一些不愉快问题，气氛不太轻松。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合强硬一点，咬牙解决棘手事务。",
+        generalLabel: "不利",
+        generalText: "通用：过程会比较辛苦，适合解决问题，不适合享受氛围。"
+      },
+      {
+        id: 22,
+        name: "贲",
+        loveLabel: "有利",
+        loveText: "爱情：有利，仪式感和打扮很重要，精致一点会加分。",
+        careerLabel: "有利",
+        careerText: "事业：有利，包装、展示和形象工程会带来好处。",
+        generalLabel: "有利",
+        generalText: "通用：注意外在表达，会让事情更顺利。"
+      },
+      {
+        id: 23,
+        name: "剥",
+        loveLabel: "不利",
+        loveText: "爱情：不利，关系处在被一点点削弱的阶段，要警惕冷淡和消耗。",
+        careerLabel: "不利",
+        careerText: "事业：不利，资源或支持在被削减，先守住底线别再冒进。",
+        generalLabel: "不利",
+        generalText: "通用：有“被剥离”的感觉，收缩阵线、保底最重要。"
+      },
+      {
+        id: 24,
+        name: "复",
+        loveLabel: "有利",
+        loveText: "爱情：有利，有复合、重启、重新好好相处的机会。",
+        careerLabel: "有利",
+        careerText: "事业：有利，事情有“回暖”迹象，适合从头再来。",
+        generalLabel: "有利",
+        generalText: "通用：一切从头再来并不可怕，反而是新起点。"
+      },
+      {
+        id: 25,
+        name: "无妄",
+        loveLabel: "有利",
+        loveText: "爱情：有利，真诚自然最加分，别玩心机。",
+        careerLabel: "有利",
+        careerText: "事业：有利，不搞套路、坚持正道，容易赢信任。",
+        generalLabel: "有利",
+        generalText: "通用：保持单纯明确的动机，运气站在你这边。"
+      },
+      {
+        id: 26,
+        name: "大畜",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合慢慢积累安全感和信任，别急着要结果。",
+        careerLabel: "有利",
+        careerText: "事业：有利，储备实力阶段，多学习、多攒资源。",
+        generalLabel: "有利",
+        generalText: "通用：先“蓄力”，把实力养起来，再考虑爆发。"
+      },
+      {
+        id: 27,
+        name: "颐",
+        loveLabel: "有利",
+        loveText: "爱情：有利，互相照顾、互喂“情绪价值”会让关系更稳。",
+        careerLabel: "有利",
+        careerText: "事业：有利，注意饮食作息和长期习惯，才能撑起工作节奏。",
+        generalLabel: "有利",
+        generalText: "通用：养身养心到位，其他事自然会跟着变好。"
+      },
+      {
+        id: 28,
+        name: "大过",
+        loveLabel: "不利",
+        loveText: "爱情：不利，用力过猛容易压到对方，别太极端。",
+        careerLabel: "不利",
+        careerText: "事业：不利，承担超出自己能力的事，风险会很大。",
+        generalLabel: "不利",
+        generalText: "通用：一切“太过头”的选择，先缓一缓。"
+      },
+      {
+        id: 29,
+        name: "坎",
+        loveLabel: "不利",
+        loveText: "爱情：不利，容易陷入纠结和情绪漩涡，先照顾好自己。",
+        careerLabel: "不利",
+        careerText: "事业：不利，环境有坑，短期内谨慎为上。",
+        generalLabel: "不利",
+        generalText: "通用：当前阶段起伏多，别给自己加太多新任务。"
+      },
+      {
+        id: 30,
+        name: "离",
+        loveLabel: "有利",
+        loveText: "爱情：有利，多表达、多互动，热情一点。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合露脸、演讲、展示作品。",
+        generalLabel: "有利",
+        generalText: "通用：光照到哪里，机会就在哪里，别躲。"
+      },
+      {
+        id: 31,
+        name: "咸",
+        loveLabel: "有利",
+        loveText: "爱情：有利，彼此相互吸引，适合表白、约会。",
+        careerLabel: "有利",
+        careerText: "事业：有利，人际互相影响，注意建立好好感和口碑。",
+        generalLabel: "有利",
+        generalText: "通用：心被打动的时候，顺势迈一步。"
+      },
+      {
+        id: 32,
+        name: "恒",
+        loveLabel: "有利",
+        loveText: "爱情：有利，重视长期稳定，坚持和陪伴最关键。",
+        careerLabel: "有利",
+        careerText: "事业：有利，长期主义见效，适合做持久项目。",
+        generalLabel: "有利",
+        generalText: "通用：现在需要的是时间和持续，而不是花样。"
+      },
+      {
+        id: 33,
+        name: "遯",
+        loveLabel: "不利",
+        loveText: "爱情：不利，适合暂时后撤，先调整自己状态。",
+        careerLabel: "不利",
+        careerText: "事业：不利，主动退一步可能比硬抗更好。",
+        generalLabel: "不利",
+        generalText: "通用：避开不合时宜的战场，先保留实力。"
+      },
+      {
+        id: 34,
+        name: "大壮",
+        loveLabel: "不利",
+        loveText: "爱情：不利，太强势容易吓到人，别用“压”的方式表达爱。",
+        careerLabel: "有利",
+        careerText: "事业：有利，执行力爆棚，适合强力推进项目。",
+        generalLabel: "有利",
+        generalText: "通用：能量很足，方向对就冲，方向不确定就先停。"
+      },
+      {
+        id: 35,
+        name: "晋",
+        loveLabel: "有利",
+        loveText: "爱情：有利，关系有进展空间，适合升级关系。",
+        careerLabel: "有利",
+        careerText: "事业：有利，有升职加薪、项目上台面的机会。",
+        generalLabel: "有利",
+        generalText: "通用：整体是“往上走”的趋势，别自我设限。"
+      },
+      {
+        id: 36,
+        name: "明夷",
+        loveLabel: "不利",
+        loveText: "爱情：不利，心里有话不方便说，容易闷着。",
+        careerLabel: "不利",
+        careerText: "事业：不利，才华被压制，适合低调避锋芒。",
+        generalLabel: "不利",
+        generalText: "通用：暂时不宜高调，安静收缩一段时间。"
+      },
+      {
+        id: 37,
+        name: "家人",
+        loveLabel: "有利",
+        loveText: "爱情：有利，适合谈婚论嫁、见家长、聊长期生活。",
+        careerLabel: "有利",
+        careerText: "事业：有利，内部团队氛围好，适合加强协作规则。",
+        generalLabel: "有利",
+        generalText: "通用：关注家庭和内圈关系，会给你能量。"
+      },
+      {
+        id: 38,
+        name: "睽",
+        loveLabel: "不利",
+        loveText: "爱情：不利，观念差异大，容易互相看不顺眼。",
+        careerLabel: "不利",
+        careerText: "事业：不利，团队意见分裂，需要先对齐目标。",
+        generalLabel: "不利",
+        generalText: "通用：多一点换位思考，否则容易越来越疏离。"
+      },
+      {
+        id: 39,
+        name: "蹇",
+        loveLabel: "不利",
+        loveText: "爱情：不利，推进受阻，适合先解决现实问题。",
+        careerLabel: "不利",
+        careerText: "事业：不利，前路多障碍，急也没用，只能一步步拆。",
+        generalLabel: "不利",
+        generalText: "通用：现在就是“难走的时候”，少承诺、多保守。"
+      },
+      {
+        id: 40,
+        name: "解",
+        loveLabel: "有利",
+        loveText: "爱情：有利，有机会化解误会，适合好好聊开。",
+        careerLabel: "有利",
+        careerText: "事业：有利，问题有解，关键是抓住机会处理掉。",
+        generalLabel: "有利",
+        generalText: "通用：是“卸包袱”的时机，动手解决会越来越轻松。"
+      },
+      {
+        id: 41,
+        name: "损",
+        loveLabel: "有利",
+        loveText: "爱情：有利，少点自我，多照顾对方，关系更稳。",
+        careerLabel: "不利",
+        careerText: "事业：不利，短期可能要牺牲一些利益或资源。",
+        generalLabel: "不利",
+        generalText: "通用：有“先减后增”的意味，现在看到的是减少那一面。"
+      },
+      {
+        id: 42,
+        name: "益",
+        loveLabel: "有利",
+        loveText: "爱情：有利，多付出、多表达爱意，就会有回报。",
+        careerLabel: "有利",
+        careerText: "事业：有利，资源向你倾斜，利于谈条件、争取支持。",
+        generalLabel: "有利",
+        generalText: "通用：整体是被加成的感觉，好好把握。"
+      },
+      {
+        id: 43,
+        name: "夬",
+        loveLabel: "不利",
+        loveText: "爱情：不利，态度太决绝容易伤人，别一刀两断。",
+        careerLabel: "有利",
+        careerText: "事业：有利，果断清除问题、砍掉烂项目会带来新空间。",
+        generalLabel: "有利",
+        generalText: "通用：适合对“该断的”下手，但注意方式。"
+      },
+      {
+        id: 44,
+        name: "姤",
+        loveLabel: "有利",
+        loveText: "爱情：有利，容易遇到新的人、新缘分，偏突然的那种。",
+        careerLabel: "不利",
+        careerText: "事业：不利，突如其来的机会未必稳，先别全押上去。",
+        generalLabel: "有利",
+        generalText: "通用：意外相遇的机会很大，但需要分辨好坏。"
+      },
+      {
+        id: 45,
+        name: "萃",
+        loveLabel: "有利",
+        loveText: "爱情：有利，聚会、活动中容易有互动或进展。",
+        careerLabel: "有利",
+        careerText: "事业：有利，人心可聚，适合开会、整合资源。",
+        generalLabel: "有利",
+        generalText: "通用：把人聚到一起，事情就更好办。"
+      },
+      {
+        id: 46,
+        name: "升",
+        loveLabel: "有利",
+        loveText: "爱情：有利，关系有慢慢升级的趋势，循序渐进最好。",
+        careerLabel: "有利",
+        careerText: "事业：有利，一步步往上爬，有上升空间。",
+        generalLabel: "有利",
+        generalText: "通用：别急着跳跃式成长，但稳稳上升没问题。"
+      },
+      {
+        id: 47,
+        name: "困",
+        loveLabel: "不利",
+        loveText: "爱情：不利，容易觉得被关系困住或表达不出来。",
+        careerLabel: "不利",
+        careerText: "事业：不利，压力大、资源少，短期不适合扩张。",
+        generalLabel: "不利",
+        generalText: "通用：忍一忍的阶段，先活下来再谈发展。"
+      },
+      {
+        id: 48,
+        name: "井",
+        loveLabel: "有利",
+        loveText: "爱情：有利，平淡但稳定，适合细水长流的相处。",
+        careerLabel: "有利",
+        careerText: "事业：有利，脚踏实地做好日常“基础设施”工作。",
+        generalLabel: "有利",
+        generalText: "通用：别嫌平凡，这种稳定就是最大的财富。"
+      },
+      {
+        id: 49,
+        name: "革",
+        loveLabel: "不利",
+        loveText: "爱情：不利，激进的“翻旧账/大改造”容易引爆冲突。",
+        careerLabel: "有利",
+        careerText: "事业：有利，适合改革、换策略、重组结构。",
+        generalLabel: "有利",
+        generalText: "通用：换一个做法会更好，但注意别伤到无辜的人。"
+      },
+      {
+        id: 50,
+        name: "鼎",
+        loveLabel: "有利",
+        loveText: "爱情：有利，可以一起做点有仪式感的事，升级关系“配置”。",
+        careerLabel: "有利",
+        careerText: "事业：有利，能发挥自己“核心能力”，得到认可。",
+        generalLabel: "有利",
+        generalText: "通用：聚焦自己最拿得出手的那一块，会有好结果。"
+      },
+      {
+        id: 51,
+        name: "震",
+        loveLabel: "不利",
+        loveText: "爱情：不利，突发状况容易吓到双方，情绪起伏较大。",
+        careerLabel: "有利",
+        careerText: "事业：有利，能用一次“震动”推动事情变化。",
+        generalLabel: "不利",
+        generalText: "通用：会有惊吓或意外，先稳住心再做决定。"
+      },
+      {
+        id: 52,
+        name: "艮",
+        loveLabel: "不利",
+        loveText: "爱情：不利，容易冷下来，各自“关起门来”。",
+        careerLabel: "不利",
+        careerText: "事业：不利，发展停滞不前，适合暂时按下暂停。",
+        generalLabel: "不利",
+        generalText: "通用：适合静一静，不适合搞大动作。"
+      },
+      {
+        id: 53,
+        name: "渐",
+        loveLabel: "有利",
+        loveText: "爱情：有利，循序渐进、慢慢熟悉会很稳。",
+        careerLabel: "有利",
+        careerText: "事业：有利，事业发展稳步前进，重在持续累积。",
+        generalLabel: "有利",
+        generalText: "通用：所有好事都在慢慢长出来，别急着拔苗助长。"
+      },
+      {
+        id: 54,
+        name: "归妹",
+        loveLabel: "有利",
+        loveText: "爱情：有利，容易出现快速发展或闪婚式感情，但节奏要自己把握。",
+        careerLabel: "不利",
+        careerText: "事业：不利，容易在不成熟的条件下匆忙做承诺。",
+        generalLabel: "有利",
+        generalText: "通用：情感/人际上的变化多，但别在现实事务上太仓促。"
+      },
+      {
+        id: 55,
+        name: "丰",
+        loveLabel: "有利",
+        loveText: "爱情：有利，感情和互动都比较饱满，适合多相处。",
+        careerLabel: "有利",
+        careerText: "事业：有利，信息、资源都比较丰富，适合大干一场。",
+        generalLabel: "有利",
+        generalText: "通用：状态很“满”，注意别浪费机会。"
+      },
+      {
+        id: 56,
+        name: "旅",
+        loveLabel: "不利",
+        loveText: "爱情：不利，漂泊感重，不太适合谈特别稳定的承诺。",
+        careerLabel: "有利",
+        careerText: "事业：有利，短期差旅、外派、出走式尝试会有收获。",
+        generalLabel: "不利",
+        generalText: "通用：适合作为“过渡期”，别把一切都绑死。"
+      },
+      {
+        id: 57,
+        name: "巽",
+        loveLabel: "有利",
+        loveText: "爱情：有利，温柔渗透式的关心比强硬表白更有效。",
+        careerLabel: "有利",
+        careerText: "事业：有利，润物细无声地影响别人，比硬推更好用。",
+        generalLabel: "有利",
+        generalText: "通用：柔一点、绕一点，反而更容易成功。"
+      },
+      {
+        id: 58,
+        name: "兑",
+        loveLabel: "有利",
+        loveText: "爱情：有利，开开心心聊天、分享快乐很重要。",
+        careerLabel: "有利",
+        careerText: "事业：有利，沟通顺畅、谈判氛围好，有利达成共识。",
+        generalLabel: "有利",
+        generalText: "通用：多用微笑和好话，会打开许多门。"
+      },
+      {
+        id: 59,
+        name: "涣",
+        loveLabel: "不利",
+        loveText: "爱情：不利，感情容易涣散、心不定，先别下重大决定。",
+        careerLabel: "不利",
+        careerText: "事业：不利，团队或目标有分散迹象，需要先重新凝聚人心。",
+        generalLabel: "不利",
+        generalText: "通用：事情有“散掉”的风险，先抓核心再说。"
+      },
+      {
+        id: 60,
+        name: "节",
+        loveLabel: "不利",
+        loveText: "爱情：不利，过度克制会让感情显得冷，不要太省表达。",
+        careerLabel: "有利",
+        careerText: "事业：有利，设定好边界和规则，对工作效率很有帮助。",
+        generalLabel: "有利",
+        generalText: "通用：懂得适可而止，反而能提高生活质量。"
+      },
+      {
+        id: 61,
+        name: "中孚",
+        loveLabel: "有利",
+        loveText: "爱情：有利，真诚沟通、信任彼此，会让关系升级。",
+        careerLabel: "有利",
+        careerText: "事业：有利，以诚信和专业打动别人，会得到长期合作。",
+        generalLabel: "有利",
+        generalText: "通用：只要心是真的，就会有人信你。"
+      },
+      {
+        id: 62,
+        name: "小过",
+        loveLabel: "不利",
+        loveText: "爱情：不利，小问题容易被放大，别太敏感计较。",
+        careerLabel: "不利",
+        careerText: "事业：不利，过多的小动作或微操作，反而带来风险。",
+        generalLabel: "不利",
+        generalText: "通用：不要为了小聪明付出大代价，宁可简单一点。"
+      },
+      {
+        id: 63,
+        name: "既济",
+        loveLabel: "有利",
+        loveText: "爱情：有利，关系大体已经成型，适合维持和微调。",
+        careerLabel: "有利",
+        careerText: "事业：有利，项目基本完成，重点是收尾和维护。",
+        generalLabel: "有利",
+        generalText: "通用：事情“差不多成了”，别掉以轻心，稳稳收官。"
+      },
+      {
+        id: 64,
+        name: "未济",
+        loveLabel: "不利",
+        loveText: "爱情：不利，八字还没一撇，就别急着画结局。",
+        careerLabel: "有利",
+        careerText: "事业：有利，虽然没完成，但还有发挥空间，可以冲最后一段。",
+        generalLabel: "不利",
+        generalText: "通用：一切都在路上，尚未完成，小心最后一公里。"
+      }
+    ];
+
+    // 问题类型 -> 使用字段映射
+    const typeConfig = {
+      love:   { labelKey: "loveLabel",   textKey: "loveText",   display: "爱情 / 心动关系" },
+      career: { labelKey: "careerLabel", textKey: "careerText", display: "事业 / 学业 / 工作" },
+      general:{ labelKey: "generalLabel",textKey: "generalText",display: "通用 / 综合运势" }
+    };
+
+    // 随机生成 6 条爻（0~3），下爻 index 0，上爻 index 5
+    function rollLines() {
+      const raw = [];
+      const bits = [];
+      for (let i = 0; i < 6; i++) {
+        const n = Math.floor(Math.random() * 4); // 0~3
+        raw.push(n);
+        bits.push(n <= 1 ? 0 : 1); // 0/1 => 阴/阳
+      }
+      return { raw, bits };
+    }
+
+    // 把 6 位 0/1（从下到上）编码为 0~63 的索引
+    // 说明：此处采用内部“二进制卦序”，与传统文王卦序不同，仅作娱乐用途
+    function bitsToIndex(bits) {
+      let idx = 0;
+      for (let i = 0; i < 6; i++) {
+        idx |= (bits[i] << i); // 第 i 爻当作二进制第 i 位
+      }
+      return idx; // 0~63
+    }
+
+    // 根据老阴(0)/老阳(3) 计算变卦
+    function computeChangingBits(raw, baseBits) {
+      const bits = baseBits.slice();
+      let hasChange = false;
+      for (let i = 0; i < 6; i++) {
+        const v = raw[i];
+        if (v === 0 || v === 3) { // 动爻
+          bits[i] = bits[i] === 0 ? 1 : 0; // 阴阳互换
+          hasChange = true;
+        }
+      }
+      return { bits, hasChange };
+    }
+
+    function getSelectedType() {
+      const checked = document.querySelector('input[name="questionType"]:checked');
+      return checked ? checked.value : "general";
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildHexBlock(hex, cfg, label, text, titlePrefix, subtitle, isSecondary) {
+      const tagClass = label === "有利" ? "tag tag-good" : "tag tag-bad";
+      const tagEmoji = label === "有利" ? "💖" : "🌀";
+      const extraClass = label === "有利" ? "extra-line" : "extra-line bad";
+      const extraText = label === "有利"
+        ? pickRandom(blessingMessages)
+        : pickRandom(comfortMessages);
+
+      return `
+        <div class="hex-main ${isSecondary ? "secondary" : ""}">
+          <h2>
+            ${titlePrefix}：第 ${hex.id} 卦「${hex.name}」
+            <span class="small">（${subtitle}）</span>
+          </h2>
+          <p>
+            问题类型：${cfg.display}
+            <span class="${tagClass}">${tagEmoji} ${label}</span>
+          </p>
+          <p>${isSecondary ? "变卦解读：" : "本卦解读："}${text}</p>
+          <p class="${extraClass}">${extraText}</p>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const resultEl = document.getElementById("result");
+      const type = getSelectedType();
+      const cfg = typeConfig[type];
+
+      const { raw, bits } = rollLines();
+
+      // 本卦
+      const idxBase = bitsToIndex(bits);
+      const hexBase = hexagrams[idxBase];
+
+      // 变卦（如果有动爻）
+      const { bits: bitsChanged, hasChange } = computeChangingBits(raw, bits);
+      const idxChanged = bitsToIndex(bitsChanged);
+      const hexChanged = hasChange ? hexagrams[idxChanged] : null;
+
+      const baseLabel = hexBase[cfg.labelKey];
+      const baseText  = hexBase[cfg.textKey];
+
+      let baseBlock = buildHexBlock(
+        hexBase,
+        cfg,
+        baseLabel,
+        baseText,
+        "本卦",
+        "当前状态的小提示",
+        false
+      );
+
+      let changeBlock = "";
+      if (hasChange && hexChanged) {
+        const chLabel = hexChanged[cfg.labelKey];
+        const chText  = hexChanged[cfg.textKey];
+        changeBlock = buildHexBlock(
+          hexChanged,
+          cfg,
+          chLabel,
+          chText,
+          "变卦",
+          "局势如果“发展下去”的可能方向",
+          true
+        );
+      } else {
+        changeBlock = `
+          <div class="hex-main secondary">
+            <h2>
+              本次无明显变卦
+              <span class="small">（六爻皆为少阴/少阳，可视为相对稳定的状态）</span>
+            </h2>
+            <p>这一次更像是“当下的截图”，你可以主要参考本卦的提示，慢慢来就好。🐾</p>
+          </div>
+        `;
+      }
+
+      // 生成爻列表（从上往下显示：上爻→初爻）
+      let yaoHtml = `
+        <div class="yao-header">
+          六爻自上而下依次如下（第 6 爻为上爻，第 1 爻为初爻）：
+        </div>
+      `;
+      for (let i = 5; i >= 0; i--) {
+        const val = raw[i];
+        const info = yaoInfo[val];
+        const lineNo = i + 1; // 1~6
+        yaoHtml += `
+          <div class="yao-line">
+            <div class="yao-left">
+              <span class="yao-symbol">${info.symbol}</span>
+              <span class="yao-name">第 ${lineNo} 爻</span>
+              <span>${info.name}</span>
+            </div>
+            <div class="yao-right">${info.desc}</div>
+          </div>
+        `;
+      }
+
+      const rawNumbersStr = raw
+        .map((v, i) => `${i + 1}:${v}`)
+        .join("，");
+
+      resultEl.innerHTML = `
+        ${baseBlock}
+        ${changeBlock}
+        <div class="yao-list">
+          ${yaoHtml}
+          <div class="raw-numbers">
+            本次六爻数字（从下到上）依次为：${raw.join(" - ")}<br/>
+            带序号表示：${rawNumbersStr}<br/>
+            约定：0 = 老阴（动阴）、1 = 少阴、2 = 少阳、3 = 老阳（动阳），动爻会参与变卦计算。
+          </div>
+        </div>
+        <div class="note">
+          说明：本应用采用内部二进制编码映射六十四卦，并简化了传统占筮流程，
+          只当一只可爱的小猫在你耳边“喵喵两句”，请理性看待噢。ฅ^•ω•^ฅ
+        </div>
+      `;
+    }
+
+    document.getElementById("rollBtn").addEventListener("click", renderResult);
+  </script>
+</body>
+</html>
